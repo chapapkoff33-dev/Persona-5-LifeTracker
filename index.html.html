@@ -1,0 +1,2013 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no, maximum-scale=1.0">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="P5 Tracker">
+    <link rel="apple-touch-icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect fill='%23ff0000' width='100' height='100' rx='20'/><text x='50' y='65' font-size='50' text-anchor='middle' fill='white'>P5</text></svg>">
+    <title>P5 Life Tracker</title>
+    <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Oswald:wght@400;500;700&family=Roboto+Condensed:wght@400;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --p5-red: #ff0000;
+            --p5-black: #0d0d0d;
+            --p5-white: #f5f5f5;
+            --p5-yellow: #ffdd00;
+            --p5-pink: #ff6b9d;
+            --p5-dark-red: #8b0000;
+            --p5-gray: #2a2a2a;
+            --knowledge-color: #3b82f6;
+            --guts-color: #ef4444;
+            --proficiency-color: #22c55e;
+            --kindness-color: #f59e0b;
+            --charm-color: #ec4899;
+            --safe-top: env(safe-area-inset-top);
+            --safe-bottom: env(safe-area-inset-bottom);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            font-family: 'Roboto Condensed', sans-serif;
+            background: var(--p5-black);
+            color: var(--p5-white);
+            min-height: 100vh;
+            min-height: -webkit-fill-available;
+            overflow-x: hidden;
+            padding-top: var(--safe-top);
+            padding-bottom: var(--safe-bottom);
+        }
+
+        .bg-pattern {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+            background: 
+                repeating-linear-gradient(45deg, transparent, transparent 20px, rgba(255, 0, 0, 0.03) 20px, rgba(255, 0, 0, 0.03) 40px),
+                repeating-linear-gradient(-45deg, transparent, transparent 20px, rgba(255, 0, 0, 0.02) 20px, rgba(255, 0, 0, 0.02) 40px);
+            animation: bgSlide 30s linear infinite;
+        }
+
+        @keyframes bgSlide {
+            0% { background-position: 0 0, 0 0; }
+            100% { background-position: 100px 100px, -100px 100px; }
+        }
+
+        .header {
+            background: linear-gradient(135deg, var(--p5-red) 0%, var(--p5-dark-red) 100%);
+            padding: 15px 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            position: relative;
+            overflow: hidden;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .header::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 200%;
+            height: 100%;
+            background: repeating-linear-gradient(90deg, transparent, transparent 10px, rgba(0,0,0,0.1) 10px, rgba(0,0,0,0.1) 20px);
+            animation: headerStripes 20s linear infinite;
+        }
+
+        @keyframes headerStripes {
+            0% { transform: translateX(0); }
+            100% { transform: translateX(50%); }
+        }
+
+        .logo {
+            font-family: 'Bebas Neue', sans-serif;
+            font-size: 1.8rem;
+            letter-spacing: 3px;
+            text-transform: uppercase;
+            position: relative;
+            z-index: 1;
+            text-shadow: 2px 2px 0 var(--p5-black);
+        }
+
+        .header-info {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            position: relative;
+            z-index: 1;
+        }
+
+        .date-display {
+            font-family: 'Oswald', sans-serif;
+            font-size: 1rem;
+            background: var(--p5-black);
+            padding: 8px 15px;
+            clip-path: polygon(8px 0, 100% 0, calc(100% - 8px) 100%, 0 100%);
+        }
+
+        .actions-left {
+            font-family: 'Oswald', sans-serif;
+            font-size: 1rem;
+            background: var(--p5-yellow);
+            color: var(--p5-black);
+            padding: 8px 15px;
+            clip-path: polygon(8px 0, 100% 0, calc(100% - 8px) 100%, 0 100%);
+        }
+
+        .nav {
+            display: flex;
+            gap: 3px;
+            padding: 10px 15px;
+            background: var(--p5-gray);
+            border-bottom: 3px solid var(--p5-red);
+            overflow-x: auto;
+            -webkit-overflow-scrolling: touch;
+        }
+
+        .nav::-webkit-scrollbar { display: none; }
+
+        .nav-btn {
+            font-family: 'Oswald', sans-serif;
+            font-size: 0.9rem;
+            text-transform: uppercase;
+            background: transparent;
+            border: 2px solid var(--p5-red);
+            color: var(--p5-white);
+            padding: 10px 18px;
+            cursor: pointer;
+            transition: all 0.2s;
+            clip-path: polygon(6px 0, 100% 0, calc(100% - 6px) 100%, 0 100%);
+            position: relative;
+            overflow: hidden;
+            white-space: nowrap;
+            flex-shrink: 0;
+        }
+
+        .nav-btn::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: var(--p5-red);
+            transition: left 0.3s;
+            z-index: -1;
+        }
+
+        .nav-btn:hover::before, .nav-btn.active::before { left: 0; }
+        .nav-btn:hover, .nav-btn.active { color: var(--p5-white); }
+
+        .main-content {
+            padding: 20px 15px;
+            max-width: 1600px;
+            margin: 0 auto;
+            padding-bottom: calc(20px + var(--safe-bottom));
+        }
+
+        .panel { display: none; }
+        .panel.active {
+            display: block;
+            animation: panelSlide 0.4s ease-out;
+        }
+
+        @keyframes panelSlide {
+            from { opacity: 0; transform: translateX(-20px); }
+            to { opacity: 1; transform: translateX(0); }
+        }
+
+        .stats-container {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 25px;
+        }
+
+        @media (min-width: 900px) {
+            .stats-container { grid-template-columns: 1fr 1.5fr; }
+        }
+
+        .pentagon-container {
+            background: var(--p5-gray);
+            border: 3px solid var(--p5-red);
+            padding: 20px;
+            position: relative;
+        }
+
+        .pentagon-container::before {
+            content: 'SOCIAL STATS';
+            position: absolute;
+            top: -12px;
+            left: 20px;
+            background: var(--p5-red);
+            padding: 4px 15px;
+            font-family: 'Bebas Neue', sans-serif;
+            font-size: 1rem;
+            letter-spacing: 2px;
+        }
+
+        .pentagon-chart {
+            width: 100%;
+            max-width: 350px;
+            margin: 15px auto;
+            display: block;
+        }
+
+        .stats-list {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        .stat-card {
+            background: var(--p5-gray);
+            border-left: 4px solid;
+            padding: 15px;
+            position: relative;
+            transition: transform 0.2s;
+            cursor: pointer;
+        }
+
+        .stat-card:hover { transform: translateX(5px); }
+        .stat-card:active { transform: scale(0.98); }
+
+        .stat-card.knowledge { border-color: var(--knowledge-color); }
+        .stat-card.guts { border-color: var(--guts-color); }
+        .stat-card.proficiency { border-color: var(--proficiency-color); }
+        .stat-card.kindness { border-color: var(--kindness-color); }
+        .stat-card.charm { border-color: var(--charm-color); }
+
+        .stat-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 8px;
+        }
+
+        .stat-name {
+            font-family: 'Bebas Neue', sans-serif;
+            font-size: 1.5rem;
+            letter-spacing: 2px;
+        }
+
+        .stat-level { display: flex; gap: 3px; }
+
+        .star {
+            width: 20px;
+            height: 20px;
+            background: var(--p5-gray);
+            clip-path: polygon(50% 0%, 61% 35%, 98% 35%, 68% 57%, 79% 91%, 50% 70%, 21% 91%, 32% 57%, 2% 35%, 39% 35%);
+            transition: background 0.3s;
+        }
+
+        .star.filled { background: var(--p5-yellow); }
+
+        .stat-rank {
+            font-family: 'Oswald', sans-serif;
+            font-size: 0.85rem;
+            color: #888;
+            margin-bottom: 8px;
+        }
+
+        .stat-progress {
+            height: 6px;
+            background: var(--p5-black);
+            border-radius: 3px;
+            overflow: hidden;
+        }
+
+        .stat-progress-fill {
+            height: 100%;
+            transition: width 0.5s ease-out;
+        }
+
+        .stat-points {
+            font-size: 0.8rem;
+            color: #aaa;
+            margin-top: 6px;
+            text-align: right;
+        }
+
+        .activity-log-section {
+            margin-top: 25px;
+            background: var(--p5-gray);
+            border: 2px solid #444;
+            padding: 15px;
+        }
+
+        .activity-log-section h3 {
+            font-family: 'Bebas Neue', sans-serif;
+            font-size: 1.3rem;
+            color: var(--p5-red);
+            margin-bottom: 15px;
+            letter-spacing: 2px;
+        }
+
+        .activity-log {
+            max-height: 400px;
+            overflow-y: auto;
+        }
+
+        .activity-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            padding: 10px;
+            background: var(--p5-black);
+            margin-bottom: 8px;
+            border-left: 3px solid var(--p5-red);
+        }
+
+        .activity-info { flex: 1; }
+        .activity-date { font-size: 0.75rem; color: #666; }
+        .activity-desc { font-size: 0.9rem; margin-top: 3px; }
+
+        .activity-stat {
+            font-family: 'Oswald', sans-serif;
+            font-size: 0.9rem;
+            padding: 5px 10px;
+            border-radius: 3px;
+            white-space: nowrap;
+        }
+
+        .activity-stat.positive { color: var(--p5-yellow); }
+        .activity-stat.negative { color: #ff4444; }
+
+        .modal-overlay {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.85);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .modal-overlay.active { display: flex; }
+
+        .modal {
+            background: var(--p5-gray);
+            border: 3px solid var(--p5-red);
+            padding: 25px;
+            max-width: 450px;
+            width: 100%;
+            position: relative;
+            animation: modalPop 0.3s ease-out;
+            max-height: 90vh;
+            overflow-y: auto;
+        }
+
+        @keyframes modalPop {
+            from { opacity: 0; transform: scale(0.8); }
+            to { opacity: 1; transform: scale(1); }
+        }
+
+        .modal-title {
+            font-family: 'Bebas Neue', sans-serif;
+            font-size: 1.8rem;
+            margin-bottom: 20px;
+            color: var(--p5-red);
+            padding-right: 30px;
+        }
+
+        .modal-close {
+            position: absolute;
+            top: 15px;
+            right: 15px;
+            background: none;
+            border: none;
+            color: var(--p5-white);
+            font-size: 1.8rem;
+            cursor: pointer;
+            line-height: 1;
+        }
+
+        .points-input {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        .points-btn {
+            width: 60px;
+            height: 60px;
+            font-size: 2rem;
+            font-weight: bold;
+            background: var(--p5-red);
+            border: none;
+            color: white;
+            cursor: pointer;
+            transition: transform 0.1s;
+            border-radius: 5px;
+        }
+
+        .points-btn:active { transform: scale(0.9); }
+
+        .points-display {
+            flex: 1;
+            font-family: 'Bebas Neue', sans-serif;
+            font-size: 3rem;
+            text-align: center;
+            background: var(--p5-black);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 5px;
+        }
+
+        .confirm-btn {
+            width: 100%;
+            padding: 15px;
+            font-family: 'Oswald', sans-serif;
+            font-size: 1.1rem;
+            text-transform: uppercase;
+            background: var(--p5-red);
+            border: none;
+            color: white;
+            cursor: pointer;
+            transition: all 0.2s;
+            border-radius: 5px;
+        }
+
+        .confirm-btn:active {
+            background: var(--p5-yellow);
+            color: var(--p5-black);
+        }
+
+        .confidants-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+            gap: 15px;
+        }
+
+        .confidant-card {
+            background: var(--p5-gray);
+            border: 2px solid #444;
+            padding: 15px;
+            position: relative;
+            transition: all 0.3s;
+            cursor: pointer;
+        }
+
+        .confidant-card:active { transform: scale(0.98); }
+
+        .confidant-card.max-rank {
+            border-color: var(--p5-yellow);
+            box-shadow: 0 0 15px rgba(255, 221, 0, 0.2);
+        }
+
+        .confidant-arcana {
+            font-family: 'Bebas Neue', sans-serif;
+            font-size: 0.85rem;
+            color: var(--p5-red);
+            letter-spacing: 2px;
+            margin-bottom: 3px;
+        }
+
+        .confidant-name {
+            font-family: 'Oswald', sans-serif;
+            font-size: 1.3rem;
+            margin-bottom: 5px;
+        }
+
+        .confidant-description {
+            font-size: 0.8rem;
+            color: #888;
+            margin-bottom: 10px;
+            font-style: italic;
+        }
+
+        .confidant-stars {
+            display: flex;
+            gap: 2px;
+            flex-wrap: wrap;
+        }
+
+        .confidant-star {
+            width: 18px;
+            height: 18px;
+            background: var(--p5-black);
+            clip-path: polygon(50% 0%, 61% 35%, 98% 35%, 68% 57%, 79% 91%, 50% 70%, 21% 91%, 32% 57%, 2% 35%, 39% 35%);
+        }
+
+        .confidant-star.filled { background: var(--p5-pink); }
+
+        .add-confidant-card {
+            background: transparent;
+            border: 2px dashed #444;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 130px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .add-confidant-card:active {
+            border-color: var(--p5-red);
+            background: rgba(255, 0, 0, 0.1);
+        }
+
+        .add-icon {
+            font-size: 2.5rem;
+            color: #666;
+            margin-bottom: 8px;
+        }
+
+        .journal-container {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 20px;
+        }
+
+        @media (min-width: 800px) {
+            .journal-container { grid-template-columns: 280px 1fr; }
+        }
+
+        .journal-calendar {
+            background: var(--p5-gray);
+            border: 2px solid var(--p5-red);
+            padding: 15px;
+        }
+
+        .calendar-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+
+        .calendar-nav {
+            background: var(--p5-red);
+            border: none;
+            color: white;
+            width: 35px;
+            height: 35px;
+            cursor: pointer;
+            font-size: 1.3rem;
+            border-radius: 5px;
+        }
+
+        .calendar-month {
+            font-family: 'Bebas Neue', sans-serif;
+            font-size: 1.1rem;
+        }
+
+        .calendar-grid {
+            display: grid;
+            grid-template-columns: repeat(7, 1fr);
+            gap: 3px;
+        }
+
+        .calendar-day-header {
+            font-size: 0.75rem;
+            text-align: center;
+            color: #888;
+            padding: 5px;
+        }
+
+        .calendar-day {
+            aspect-ratio: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: var(--p5-black);
+            cursor: pointer;
+            font-size: 0.85rem;
+            transition: all 0.2s;
+            position: relative;
+            border-radius: 3px;
+        }
+
+        .calendar-day:active { background: var(--p5-red); }
+
+        .calendar-day.has-entry::after {
+            content: '';
+            position: absolute;
+            bottom: 2px;
+            width: 5px;
+            height: 5px;
+            background: var(--p5-yellow);
+            border-radius: 50%;
+        }
+
+        .calendar-day.selected {
+            background: var(--p5-red);
+            font-weight: bold;
+        }
+
+        .calendar-day.other-month { color: #444; }
+
+        .journal-entries {
+            background: var(--p5-gray);
+            border: 2px solid var(--p5-red);
+            padding: 15px;
+        }
+
+        .journal-date-title {
+            font-family: 'Bebas Neue', sans-serif;
+            font-size: 1.5rem;
+            margin-bottom: 15px;
+            color: var(--p5-red);
+        }
+
+        .time-slot {
+            background: var(--p5-black);
+            margin-bottom: 15px;
+            padding: 12px;
+            border-left: 3px solid var(--p5-red);
+        }
+
+        .time-slot-header {
+            font-family: 'Oswald', sans-serif;
+            font-size: 1rem;
+            color: var(--p5-yellow);
+            margin-bottom: 10px;
+            text-transform: uppercase;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .action-count-badge {
+            font-size: 0.75rem;
+            background: var(--p5-red);
+            padding: 2px 8px;
+            border-radius: 10px;
+        }
+
+        .action-entry {
+            margin-bottom: 12px;
+            padding: 10px;
+            background: rgba(255,255,255,0.03);
+            border-radius: 5px;
+        }
+
+        .action-entry:last-child { margin-bottom: 0; }
+
+        .action-label {
+            font-size: 0.8rem;
+            color: #666;
+            margin-bottom: 5px;
+        }
+
+        .time-slot-entry {
+            min-height: 50px;
+            background: transparent;
+            border: 1px solid #333;
+            padding: 8px;
+            color: var(--p5-white);
+            font-family: 'Roboto Condensed', sans-serif;
+            font-size: 0.95rem;
+            resize: vertical;
+            width: 100%;
+            border-radius: 3px;
+        }
+
+        .time-slot-entry:focus {
+            outline: none;
+            border-color: var(--p5-red);
+        }
+
+        .stat-input-row {
+            display: flex;
+            gap: 8px;
+            margin-top: 8px;
+            flex-wrap: wrap;
+        }
+
+        .stat-mini-select {
+            background: var(--p5-gray);
+            border: 1px solid #444;
+            color: var(--p5-white);
+            padding: 6px 10px;
+            font-size: 0.85rem;
+            border-radius: 3px;
+            flex: 1;
+            min-width: 100px;
+        }
+
+        .stat-mini-input {
+            width: 60px;
+            background: var(--p5-gray);
+            border: 1px solid #444;
+            color: var(--p5-white);
+            padding: 6px 10px;
+            font-size: 0.85rem;
+            text-align: center;
+            border-radius: 3px;
+        }
+
+        .stat-mini-btn {
+            background: var(--p5-red);
+            border: none;
+            color: white;
+            padding: 6px 12px;
+            font-size: 0.85rem;
+            cursor: pointer;
+            border-radius: 3px;
+        }
+
+        .stat-mini-btn:active {
+            background: var(--p5-yellow);
+            color: var(--p5-black);
+        }
+
+        .day-summary-section {
+            margin-top: 20px;
+            padding: 15px;
+            background: var(--p5-black);
+            border: 2px solid var(--p5-yellow);
+            border-radius: 5px;
+        }
+
+        .day-summary-title {
+            font-family: 'Bebas Neue', sans-serif;
+            font-size: 1.2rem;
+            color: var(--p5-yellow);
+            margin-bottom: 10px;
+        }
+
+        .day-summary-textarea {
+            width: 100%;
+            min-height: 80px;
+            background: var(--p5-gray);
+            border: 1px solid #444;
+            color: var(--p5-white);
+            padding: 10px;
+            font-family: 'Roboto Condensed', sans-serif;
+            font-size: 0.95rem;
+            resize: vertical;
+            border-radius: 3px;
+            margin-bottom: 15px;
+        }
+
+        .day-rating-section {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .rating-label {
+            font-family: 'Oswald', sans-serif;
+            text-transform: uppercase;
+            color: #888;
+        }
+
+        .rating-buttons {
+            display: flex;
+            gap: 5px;
+            flex-wrap: wrap;
+        }
+
+        .rating-btn {
+            width: 36px;
+            height: 36px;
+            background: var(--p5-gray);
+            border: 2px solid #444;
+            color: var(--p5-white);
+            font-family: 'Oswald', sans-serif;
+            font-size: 0.9rem;
+            cursor: pointer;
+            border-radius: 5px;
+            transition: all 0.2s;
+        }
+
+        .rating-btn.selected {
+            background: var(--p5-red);
+            border-color: var(--p5-red);
+        }
+
+        .rating-btn.bonus { border-color: var(--p5-yellow); }
+
+        .rating-btn.bonus.selected {
+            background: var(--p5-yellow);
+            color: var(--p5-black);
+        }
+
+        .rating-bonus-info {
+            font-size: 0.8rem;
+            color: var(--p5-yellow);
+            width: 100%;
+            margin-top: 5px;
+        }
+
+        .save-journal-btn {
+            margin-top: 15px;
+            padding: 15px 30px;
+            font-family: 'Oswald', sans-serif;
+            font-size: 1rem;
+            text-transform: uppercase;
+            background: var(--p5-red);
+            border: none;
+            color: white;
+            cursor: pointer;
+            transition: all 0.2s;
+            border-radius: 5px;
+            width: 100%;
+        }
+
+        .save-journal-btn:active {
+            background: var(--p5-yellow);
+            color: var(--p5-black);
+        }
+
+        .level-up-overlay {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.9);
+            z-index: 2000;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .level-up-overlay.active { display: flex; }
+
+        .level-up-content {
+            text-align: center;
+            animation: levelUpBounce 0.5s ease-out;
+            padding: 20px;
+        }
+
+        @keyframes levelUpBounce {
+            0% { transform: scale(0); }
+            50% { transform: scale(1.2); }
+            100% { transform: scale(1); }
+        }
+
+        .level-up-text {
+            font-family: 'Bebas Neue', sans-serif;
+            font-size: 3rem;
+            color: var(--p5-yellow);
+            text-shadow: 0 0 30px var(--p5-yellow);
+            margin-bottom: 15px;
+        }
+
+        .level-up-stat {
+            font-family: 'Oswald', sans-serif;
+            font-size: 1.8rem;
+            margin-bottom: 10px;
+        }
+
+        .level-up-rank {
+            font-size: 1.3rem;
+            color: var(--p5-red);
+        }
+
+        .data-section {
+            margin-bottom: 25px;
+            padding: 15px;
+            background: var(--p5-gray);
+            border: 2px solid #444;
+            border-radius: 5px;
+        }
+
+        .data-section h3 {
+            font-family: 'Bebas Neue', sans-serif;
+            font-size: 1.3rem;
+            margin-bottom: 15px;
+            color: var(--p5-red);
+        }
+
+        .data-buttons {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .data-btn {
+            padding: 12px 20px;
+            font-family: 'Oswald', sans-serif;
+            font-size: 0.95rem;
+            text-transform: uppercase;
+            background: var(--p5-black);
+            border: 2px solid var(--p5-red);
+            color: var(--p5-white);
+            cursor: pointer;
+            transition: all 0.2s;
+            border-radius: 5px;
+        }
+
+        .data-btn:active { background: var(--p5-red); }
+
+        .data-btn.danger { border-color: #ff4444; }
+        .data-btn.danger:active { background: #ff4444; }
+
+        input[type="text"], input[type="number"], input[type="date"] {
+            background: var(--p5-black);
+            border: 2px solid #444;
+            color: var(--p5-white);
+            padding: 10px 12px;
+            font-family: 'Roboto Condensed', sans-serif;
+            font-size: 1rem;
+            width: 100%;
+            border-radius: 3px;
+        }
+
+        input[type="text"]:focus, input[type="number"]:focus, input[type="date"]:focus {
+            outline: none;
+            border-color: var(--p5-red);
+        }
+
+        .form-group { margin-bottom: 15px; }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 5px;
+            font-family: 'Oswald', sans-serif;
+            text-transform: uppercase;
+            color: #aaa;
+            font-size: 0.9rem;
+        }
+
+        select {
+            background: var(--p5-black);
+            border: 2px solid #444;
+            color: var(--p5-white);
+            padding: 10px 12px;
+            font-family: 'Roboto Condensed', sans-serif;
+            font-size: 1rem;
+            width: 100%;
+            cursor: pointer;
+            border-radius: 3px;
+        }
+
+        select:focus {
+            outline: none;
+            border-color: var(--p5-red);
+        }
+
+        textarea {
+            background: var(--p5-black);
+            border: 2px solid #444;
+            color: var(--p5-white);
+            padding: 10px 12px;
+            font-family: 'Roboto Condensed', sans-serif;
+            font-size: 1rem;
+            width: 100%;
+            resize: vertical;
+            border-radius: 3px;
+        }
+
+        textarea:focus {
+            outline: none;
+            border-color: var(--p5-red);
+        }
+
+        .toast {
+            position: fixed;
+            bottom: calc(30px + var(--safe-bottom));
+            left: 50%;
+            transform: translateX(-50%) translateY(150%);
+            background: var(--p5-red);
+            color: white;
+            padding: 12px 25px;
+            font-family: 'Oswald', sans-serif;
+            font-size: 1rem;
+            transition: transform 0.3s ease-out;
+            z-index: 3000;
+            border-radius: 5px;
+            text-align: center;
+            max-width: 90%;
+        }
+
+        .toast.show { transform: translateX(-50%) translateY(0); }
+
+        .ios-install-prompt {
+            display: none;
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background: var(--p5-gray);
+            padding: 15px 20px;
+            padding-bottom: calc(15px + var(--safe-bottom));
+            border-top: 3px solid var(--p5-red);
+            z-index: 999;
+            animation: slideUp 0.3s ease-out;
+        }
+
+        @keyframes slideUp {
+            from { transform: translateY(100%); }
+            to { transform: translateY(0); }
+        }
+
+        .ios-install-prompt.show { display: block; }
+
+        .ios-install-content {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .ios-install-text { flex: 1; }
+
+        .ios-install-text strong {
+            display: block;
+            font-family: 'Oswald', sans-serif;
+            margin-bottom: 3px;
+        }
+
+        .ios-install-text span {
+            font-size: 0.85rem;
+            color: #aaa;
+        }
+
+        .ios-install-close {
+            background: none;
+            border: none;
+            color: #888;
+            font-size: 1.5rem;
+            cursor: pointer;
+        }
+
+        .requirements {
+            margin-top: 8px;
+            padding: 8px;
+            background: rgba(0,0,0,0.3);
+            border-radius: 4px;
+            font-size: 0.8rem;
+        }
+
+        .requirement {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            color: #888;
+            margin: 4px 0;
+        }
+
+        .requirement.completed { color: var(--p5-yellow); }
+    </style>
+</head>
+<body>
+    <div class="bg-pattern"></div>
+    
+    <header class="header">
+        <div class="logo">P5 Tracker</div>
+        <div class="header-info">
+            <div class="date-display" id="currentDate"></div>
+            <div class="actions-left"><span id="actionsCount">1766</span> Actions</div>
+        </div>
+    </header>
+
+    <nav class="nav">
+        <button class="nav-btn active" data-panel="stats">Stats</button>
+        <button class="nav-btn" data-panel="confidants">Confidants</button>
+        <button class="nav-btn" data-panel="journal">Journal</button>
+        <button class="nav-btn" data-panel="log">Log</button>
+        <button class="nav-btn" data-panel="settings">Settings</button>
+    </nav>
+
+    <main class="main-content">
+        <div class="panel active" id="stats-panel">
+            <div class="stats-container">
+                <div class="pentagon-container">
+                    <svg class="pentagon-chart" viewBox="0 0 400 400" id="pentagonChart">
+                        <polygon class="pentagon-bg" points="" fill="none" stroke="#333" stroke-width="1"/>
+                        <polygon class="pentagon-bg" points="" fill="none" stroke="#333" stroke-width="1"/>
+                        <polygon class="pentagon-bg" points="" fill="none" stroke="#333" stroke-width="1"/>
+                        <polygon class="pentagon-bg" points="" fill="none" stroke="#333" stroke-width="1"/>
+                        <polygon class="pentagon-bg" points="" fill="none" stroke="#333" stroke-width="1"/>
+                        <polygon id="statPentagon" points="" fill="rgba(255,0,0,0.3)" stroke="#ff0000" stroke-width="3"/>
+                        <text x="200" y="30" text-anchor="middle" fill="#3b82f6" font-family="Bebas Neue" font-size="16">KNOWLEDGE</text>
+                        <text x="370" y="150" text-anchor="end" fill="#ef4444" font-family="Bebas Neue" font-size="16">GUTS</text>
+                        <text x="320" y="350" text-anchor="middle" fill="#22c55e" font-family="Bebas Neue" font-size="16">PROFICIENCY</text>
+                        <text x="80" y="350" text-anchor="middle" fill="#f59e0b" font-family="Bebas Neue" font-size="16">KINDNESS</text>
+                        <text x="30" y="150" text-anchor="start" fill="#ec4899" font-family="Bebas Neue" font-size="16">CHARM</text>
+                    </svg>
+                </div>
+
+                <div class="stats-list">
+                    <div class="stat-card knowledge" data-stat="knowledge">
+                        <div class="stat-header">
+                            <span class="stat-name">Knowledge</span>
+                            <div class="stat-level" id="knowledge-stars"></div>
+                        </div>
+                        <div class="stat-rank" id="knowledge-rank">Oblivious</div>
+                        <div class="stat-progress">
+                            <div class="stat-progress-fill" id="knowledge-progress" style="background: var(--knowledge-color); width: 0%"></div>
+                        </div>
+                        <div class="stat-points" id="knowledge-points">0 / 20 pts</div>
+                        <div class="requirements" id="knowledge-requirements"></div>
+                    </div>
+
+                    <div class="stat-card guts" data-stat="guts">
+                        <div class="stat-header">
+                            <span class="stat-name">Guts</span>
+                            <div class="stat-level" id="guts-stars"></div>
+                        </div>
+                        <div class="stat-rank" id="guts-rank">Milquetoast</div>
+                        <div class="stat-progress">
+                            <div class="stat-progress-fill" id="guts-progress" style="background: var(--guts-color); width: 0%"></div>
+                        </div>
+                        <div class="stat-points" id="guts-points">0 / 20 pts</div>
+                        <div class="requirements" id="guts-requirements"></div>
+                    </div>
+
+                    <div class="stat-card proficiency" data-stat="proficiency">
+                        <div class="stat-header">
+                            <span class="stat-name">Proficiency</span>
+                            <div class="stat-level" id="proficiency-stars"></div>
+                        </div>
+                        <div class="stat-rank" id="proficiency-rank">Bumbling</div>
+                        <div class="stat-progress">
+                            <div class="stat-progress-fill" id="proficiency-progress" style="background: var(--proficiency-color); width: 0%"></div>
+                        </div>
+                        <div class="stat-points" id="proficiency-points">0 / 20 pts</div>
+                        <div class="requirements" id="proficiency-requirements"></div>
+                    </div>
+
+                    <div class="stat-card kindness" data-stat="kindness">
+                        <div class="stat-header">
+                            <span class="stat-name">Kindness</span>
+                            <div class="stat-level" id="kindness-stars"></div>
+                        </div>
+                        <div class="stat-rank" id="kindness-rank">Inoffensive</div>
+                        <div class="stat-progress">
+                            <div class="stat-progress-fill" id="kindness-progress" style="background: var(--kindness-color); width: 0%"></div>
+                        </div>
+                        <div class="stat-points" id="kindness-points">0 / 20 pts</div>
+                        <div class="requirements" id="kindness-requirements"></div>
+                    </div>
+
+                    <div class="stat-card charm" data-stat="charm">
+                        <div class="stat-header">
+                            <span class="stat-name">Charm</span>
+                            <div class="stat-level" id="charm-stars"></div>
+                        </div>
+                        <div class="stat-rank" id="charm-rank">Existent</div>
+                        <div class="stat-progress">
+                            <div class="stat-progress-fill" id="charm-progress" style="background: var(--charm-color); width: 0%"></div>
+                        </div>
+                        <div class="stat-points" id="charm-points">0 / 20 pts</div>
+                        <div class="requirements" id="charm-requirements"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="panel" id="confidants-panel">
+            <div class="confidants-grid" id="confidantsGrid"></div>
+        </div>
+
+        <div class="panel" id="journal-panel">
+            <div class="journal-container">
+                <div class="journal-calendar">
+                    <div class="calendar-header">
+                        <button class="calendar-nav" id="prevMonth">‹</button>
+                        <span class="calendar-month" id="calendarMonth"></span>
+                        <button class="calendar-nav" id="nextMonth">›</button>
+                    </div>
+                    <div class="calendar-grid" id="calendarGrid">
+                        <div class="calendar-day-header">S</div>
+                        <div class="calendar-day-header">M</div>
+                        <div class="calendar-day-header">T</div>
+                        <div class="calendar-day-header">W</div>
+                        <div class="calendar-day-header">T</div>
+                        <div class="calendar-day-header">F</div>
+                        <div class="calendar-day-header">S</div>
+                    </div>
+                </div>
+
+                <div class="journal-entries">
+                    <div class="journal-date-title" id="journalDateTitle">Select a Date</div>
+                    <div id="timeSlotsContainer"></div>
+                    
+                    <div class="day-summary-section">
+                        <div class="day-summary-title">Day Summary</div>
+                        <textarea class="day-summary-textarea" id="daySummary" placeholder="How was your day overall?"></textarea>
+                        
+                        <div class="day-rating-section">
+                            <span class="rating-label">Rate Day:</span>
+                            <div class="rating-buttons" id="ratingButtons"></div>
+                            <div class="rating-bonus-info" id="ratingBonusInfo"></div>
+                        </div>
+                    </div>
+                    
+                    <button class="save-journal-btn" id="saveJournalBtn">Save Entry</button>
+                </div>
+            </div>
+        </div>
+
+        <div class="panel" id="log-panel">
+            <div class="activity-log-section">
+                <h3>Activity History</h3>
+                <div class="activity-log" id="activityLog"></div>
+            </div>
+        </div>
+
+        <div class="panel" id="settings-panel">
+            <div class="data-section">
+                <h3>Data Management</h3>
+                <div class="data-buttons">
+                    <button class="data-btn" id="exportBtn">Export</button>
+                    <button class="data-btn" id="importBtn">Import</button>
+                    <input type="file" id="importFile" accept=".json" style="display: none;">
+                    <button class="data-btn danger" id="resetBtn">Reset All</button>
+                </div>
+            </div>
+
+            <div class="data-section">
+                <h3>Actions Config</h3>
+                <div class="form-group">
+                    <label>Start Date</label>
+                    <input type="date" id="startDate" value="2026-01-12">
+                </div>
+                <div class="form-group">
+                    <label>Actions Remaining</label>
+                    <input type="number" id="totalActions" value="1766">
+                </div>
+                <button class="data-btn" id="updateActionsBtn">Update</button>
+            </div>
+
+            <div class="data-section">
+                <h3>Add to Home Screen (iPhone)</h3>
+                <p style="color: #aaa; font-size: 0.9rem; line-height: 1.5;">
+                    1. Open in Safari<br>
+                    2. Tap Share button (□↑)<br>
+                    3. Tap "Add to Home Screen"<br>
+                    4. Name it and tap Add
+                </p>
+            </div>
+        </div>
+    </main>
+
+    <div class="modal-overlay" id="pointsModal">
+        <div class="modal">
+            <button class="modal-close" id="closeModal">&times;</button>
+            <div class="modal-title" id="modalTitle">Add Points</div>
+            <div class="points-input">
+                <button class="points-btn" id="decreasePoints">-</button>
+                <div class="points-display" id="pointsAmount">0</div>
+                <button class="points-btn" id="increasePoints">+</button>
+            </div>
+            <div class="form-group">
+                <label>Activity Description</label>
+                <input type="text" id="activityDesc" placeholder="What did you do?">
+            </div>
+            <button class="confirm-btn" id="confirmPoints">Confirm</button>
+        </div>
+    </div>
+
+    <div class="modal-overlay" id="confidantModal">
+        <div class="modal">
+            <button class="modal-close" id="closeConfidantModal">&times;</button>
+            <div class="modal-title">Add Confidant</div>
+            <div class="form-group">
+                <label>Name</label>
+                <input type="text" id="confidantName" placeholder="Enter name">
+            </div>
+            <div class="form-group">
+                <label>Description</label>
+                <input type="text" id="confidantDesc" placeholder="How do you know them?">
+            </div>
+            <div class="form-group">
+                <label>Arcana</label>
+                <select id="confidantArcana">
+                    <option value="The Fool">The Fool</option>
+                    <option value="The Magician">The Magician</option>
+                    <option value="The Priestess">The Priestess</option>
+                    <option value="The Empress">The Empress</option>
+                    <option value="The Emperor">The Emperor</option>
+                    <option value="The Hierophant">The Hierophant</option>
+                    <option value="The Lovers">The Lovers</option>
+                    <option value="The Chariot">The Chariot</option>
+                    <option value="Strength">Strength</option>
+                    <option value="The Hermit">The Hermit</option>
+                    <option value="Fortune">Fortune</option>
+                    <option value="Justice">Justice</option>
+                    <option value="The Hanged Man">The Hanged Man</option>
+                    <option value="Death">Death</option>
+                    <option value="Temperance">Temperance</option>
+                    <option value="The Devil">The Devil</option>
+                    <option value="The Tower">The Tower</option>
+                    <option value="The Star">The Star</option>
+                    <option value="The Moon">The Moon</option>
+                    <option value="The Sun">The Sun</option>
+                    <option value="Judgement">Judgement</option>
+                    <option value="The World">The World</option>
+                    <option value="Faith">Faith</option>
+                    <option value="Councillor">Councillor</option>
+                </select>
+            </div>
+            <button class="confirm-btn" id="addConfidantBtn">Add</button>
+        </div>
+    </div>
+
+    <div class="modal-overlay" id="editConfidantModal">
+        <div class="modal">
+            <button class="modal-close" id="closeEditConfidantModal">&times;</button>
+            <div class="modal-title" id="editConfidantTitle">Edit</div>
+            <div class="form-group">
+                <label>Description</label>
+                <input type="text" id="editConfidantDesc" placeholder="How do you know them?">
+            </div>
+            <div class="form-group">
+                <label>Current Rank</label>
+                <div class="confidant-stars" id="editConfidantStars" style="margin-bottom: 15px;"></div>
+            </div>
+            <div class="points-input">
+                <button class="points-btn" id="decreaseRank">-</button>
+                <div class="points-display" id="rankAmount">0</div>
+                <button class="points-btn" id="increaseRank">+</button>
+            </div>
+            <button class="confirm-btn" id="updateRankBtn">Update</button>
+            <button class="data-btn danger" id="deleteConfidantBtn" style="width: 100%; margin-top: 10px;">Delete</button>
+        </div>
+    </div>
+
+    <div class="level-up-overlay" id="levelUpOverlay">
+        <div class="level-up-content">
+            <div class="level-up-text">LEVEL UP!</div>
+            <div class="level-up-stat" id="levelUpStat"></div>
+            <div class="level-up-rank" id="levelUpRank"></div>
+        </div>
+    </div>
+
+    <div class="level-up-overlay" id="rankDownOverlay">
+        <div class="level-up-content">
+            <div class="level-up-text" style="color: #ff4444;">RANK DOWN</div>
+            <div class="level-up-stat" id="rankDownStat"></div>
+            <div class="level-up-rank" id="rankDownRank"></div>
+        </div>
+    </div>
+
+    <div class="toast" id="toast"></div>
+
+    <div class="ios-install-prompt" id="iosPrompt">
+        <div class="ios-install-content">
+            <div class="ios-install-text">
+                <strong>Add to Home Screen</strong>
+                <span>Tap Share → Add to Home Screen</span>
+            </div>
+            <button class="ios-install-close" id="closeIosPrompt">&times;</button>
+        </div>
+    </div>
+
+    <script>
+        const STAT_RANKS = {
+            knowledge: ['Oblivious', 'Learned', 'Scholarly', 'Encyclopedic', 'Erudite'],
+            guts: ['Milquetoast', 'Bold', 'Staunch', 'Dauntless', 'Lionheart'],
+            proficiency: ['Bumbling', 'Handy', 'Artisan', 'Virtuoso', 'Transcendent'],
+            kindness: ['Inoffensive', 'Considerate', 'Empathetic', 'Selfless', 'Angelic'],
+            charm: ['Existent', 'Unpolished', 'Suave', 'Debonair', 'Charismatic']
+        };
+
+        const LEVEL_REQUIREMENTS = [
+            { points: 20, requirements: [] },
+            { points: 50, requirements: [] },
+            { points: 100, requirements: ['Complete a milestone'] },
+            { points: 180, requirements: ['Complete a major goal', '2 weeks consistency'] },
+            { points: 280, requirements: ['Demonstrate mastery', 'Help others', 'Capstone achievement'] }
+        ];
+
+        const TIME_SLOTS = {
+            schoolDay: [
+                { name: 'Morning (Bus)', actions: 1 },
+                { name: 'School', actions: 2 },
+                { name: 'After School', actions: 2 },
+                { name: 'Evening', actions: 1 }
+            ],
+            freeDay: [
+                { name: 'Morning', actions: 1 },
+                { name: 'Noon', actions: 2 },
+                { name: 'Afternoon', actions: 2 },
+                { name: 'Evening', actions: 1 }
+            ]
+        };
+
+        const DEFAULT_STATE = {
+            stats: {
+                knowledge: { level: 1, points: 0, completedRequirements: [] },
+                guts: { level: 1, points: 0, completedRequirements: [] },
+                proficiency: { level: 1, points: 0, completedRequirements: [] },
+                kindness: { level: 1, points: 0, completedRequirements: [] },
+                charm: { level: 1, points: 0, completedRequirements: [] }
+            },
+            confidants: [],
+            journal: {},
+            activityLog: [],
+            actionsRemaining: 1766,
+            startDate: '2026-01-12'
+        };
+
+        let state = loadState();
+
+        function loadState() {
+            const saved = localStorage.getItem('p5LifeTrackerV2');
+            if (saved) {
+                const parsed = JSON.parse(saved);
+                if (!parsed.activityLog) parsed.activityLog = [];
+                return parsed;
+            }
+            return JSON.parse(JSON.stringify(DEFAULT_STATE));
+        }
+
+        function saveState() {
+            localStorage.setItem('p5LifeTrackerV2', JSON.stringify(state));
+        }
+
+        function calculatePentagonPoints(centerX, centerY, radius, levels) {
+            const points = [];
+            const angleOffset = -Math.PI / 2;
+            for (let i = 0; i < 5; i++) {
+                const angle = angleOffset + (2 * Math.PI * i) / 5;
+                const x = centerX + radius * levels[i] / 5 * Math.cos(angle);
+                const y = centerY + radius * levels[i] / 5 * Math.sin(angle);
+                points.push(`${x},${y}`);
+            }
+            return points.join(' ');
+        }
+
+        function drawPentagonChart() {
+            const svg = document.getElementById('pentagonChart');
+            const centerX = 200, centerY = 200, radius = 140;
+            const bgPentagons = svg.querySelectorAll('.pentagon-bg');
+            for (let i = 0; i < 5; i++) {
+                const bgPoints = calculatePentagonPoints(centerX, centerY, radius, [i+1, i+1, i+1, i+1, i+1]);
+                bgPentagons[i].setAttribute('points', bgPoints);
+            }
+            const levels = [
+                state.stats.knowledge.level,
+                state.stats.guts.level,
+                state.stats.proficiency.level,
+                state.stats.kindness.level,
+                state.stats.charm.level
+            ];
+            document.getElementById('statPentagon').setAttribute('points', calculatePentagonPoints(centerX, centerY, radius, levels));
+        }
+
+        function updateStatsDisplay() {
+            ['knowledge', 'guts', 'proficiency', 'kindness', 'charm'].forEach(stat => {
+                const data = state.stats[stat];
+                const currentReq = LEVEL_REQUIREMENTS[data.level - 1].points;
+                
+                const starsContainer = document.getElementById(`${stat}-stars`);
+                starsContainer.innerHTML = '';
+                for (let i = 0; i < 5; i++) {
+                    const star = document.createElement('div');
+                    star.className = `star ${i < data.level ? 'filled' : ''}`;
+                    starsContainer.appendChild(star);
+                }
+                
+                document.getElementById(`${stat}-rank`).textContent = STAT_RANKS[stat][data.level - 1];
+                
+                const prevReq = data.level > 1 ? LEVEL_REQUIREMENTS[data.level - 2].points : 0;
+                const progressInLevel = data.points - prevReq;
+                const levelRange = currentReq - prevReq;
+                const progress = data.level >= 5 ? 100 : Math.min(Math.max((progressInLevel / levelRange) * 100, 0), 100);
+                document.getElementById(`${stat}-progress`).style.width = `${progress}%`;
+                
+                document.getElementById(`${stat}-points`).textContent = 
+                    data.level >= 5 ? `${data.points} pts (MAX)` : `${data.points} / ${currentReq} pts`;
+                
+                const reqContainer = document.getElementById(`${stat}-requirements`);
+                const reqs = LEVEL_REQUIREMENTS[data.level - 1].requirements;
+                if (reqs && reqs.length > 0 && data.level < 5) {
+                    reqContainer.innerHTML = reqs.map(req => {
+                        const done = data.completedRequirements && data.completedRequirements.includes(req);
+                        return `<div class="requirement ${done ? 'completed' : ''}"><span>${done ? '✓' : '○'}</span><span>${req}</span></div>`;
+                    }).join('');
+                } else {
+                    reqContainer.innerHTML = '';
+                }
+            });
+            drawPentagonChart();
+        }
+
+        let currentStat = null;
+        let pointsToAdd = 0;
+
+        function openPointsModal(stat) {
+            currentStat = stat;
+            pointsToAdd = 0;
+            document.getElementById('modalTitle').textContent = stat.charAt(0).toUpperCase() + stat.slice(1);
+            document.getElementById('pointsAmount').textContent = pointsToAdd;
+            document.getElementById('activityDesc').value = '';
+            document.getElementById('pointsModal').classList.add('active');
+        }
+
+        document.querySelectorAll('.stat-card').forEach(card => {
+            card.addEventListener('click', () => openPointsModal(card.dataset.stat));
+        });
+
+        document.getElementById('closeModal').addEventListener('click', () => {
+            document.getElementById('pointsModal').classList.remove('active');
+        });
+
+        document.getElementById('decreasePoints').addEventListener('click', () => {
+            if (pointsToAdd > -10) {
+                pointsToAdd--;
+                document.getElementById('pointsAmount').textContent = pointsToAdd;
+            }
+        });
+
+        document.getElementById('increasePoints').addEventListener('click', () => {
+            if (pointsToAdd < 10) {
+                pointsToAdd++;
+                document.getElementById('pointsAmount').textContent = pointsToAdd;
+            }
+        });
+
+        document.getElementById('confirmPoints').addEventListener('click', () => {
+            if (currentStat && pointsToAdd !== 0) {
+                addStatPoints(currentStat, pointsToAdd, document.getElementById('activityDesc').value.trim());
+                document.getElementById('pointsModal').classList.remove('active');
+            }
+        });
+
+        function addStatPoints(stat, points, description = '') {
+            const oldLevel = state.stats[stat].level;
+            state.stats[stat].points += points;
+            if (state.stats[stat].points < 0) state.stats[stat].points = 0;
+            
+            state.activityLog.unshift({
+                date: new Date().toISOString(),
+                stat: stat,
+                points: points,
+                description: description || (points > 0 ? 'Points added' : 'Points removed')
+            });
+            if (state.activityLog.length > 500) state.activityLog = state.activityLog.slice(0, 500);
+            
+            checkLevelChange(stat, oldLevel);
+            saveState();
+            updateStatsDisplay();
+            renderActivityLog();
+            showToast(`${points > 0 ? '+' : ''}${points} ${stat}!`);
+        }
+
+        function checkLevelChange(stat, oldLevel) {
+            const data = state.stats[stat];
+            let newLevel = 1;
+            for (let i = 0; i < LEVEL_REQUIREMENTS.length; i++) {
+                if (data.points >= LEVEL_REQUIREMENTS[i].points) newLevel = i + 2;
+            }
+            if (newLevel > 5) newLevel = 5;
+            if (newLevel < 1) newLevel = 1;
+            
+            if (newLevel > oldLevel) {
+                data.level = newLevel;
+                showLevelUp(stat, newLevel);
+            } else if (newLevel < oldLevel) {
+                data.level = newLevel;
+                showRankDown(stat, newLevel);
+            }
+        }
+
+        function showLevelUp(stat, level) {
+            document.getElementById('levelUpStat').textContent = stat.toUpperCase();
+            document.getElementById('levelUpRank').textContent = `Rank ${level}: ${STAT_RANKS[stat][level - 1]}`;
+            document.getElementById('levelUpOverlay').classList.add('active');
+            setTimeout(() => document.getElementById('levelUpOverlay').classList.remove('active'), 2500);
+        }
+
+        function showRankDown(stat, level) {
+            document.getElementById('rankDownStat').textContent = stat.toUpperCase();
+            document.getElementById('rankDownRank').textContent = `Rank ${level}: ${STAT_RANKS[stat][level - 1]}`;
+            document.getElementById('rankDownOverlay').classList.add('active');
+            setTimeout(() => document.getElementById('rankDownOverlay').classList.remove('active'), 2500);
+        }
+
+        function renderActivityLog() {
+            const container = document.getElementById('activityLog');
+            if (state.activityLog.length === 0) {
+                container.innerHTML = '<div style="color: #666; text-align: center; padding: 20px;">No activities yet</div>';
+                return;
+            }
+            container.innerHTML = state.activityLog.slice(0, 100).map(entry => {
+                const date = new Date(entry.date);
+                return `<div class="activity-item">
+                    <div class="activity-info">
+                        <div class="activity-date">${date.toLocaleDateString('en-US', { month: 'short', day: 'numeric' })} ${date.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' })}</div>
+                        <div class="activity-desc">${entry.description}</div>
+                    </div>
+                    <div class="activity-stat ${entry.points >= 0 ? 'positive' : 'negative'}">${entry.points >= 0 ? '+' : ''}${entry.points} ${entry.stat.charAt(0).toUpperCase() + entry.stat.slice(1)}</div>
+                </div>`;
+            }).join('');
+        }
+
+        function renderConfidants() {
+            const grid = document.getElementById('confidantsGrid');
+            grid.innerHTML = '';
+            state.confidants.forEach((conf, index) => {
+                const card = document.createElement('div');
+                card.className = `confidant-card ${conf.rank >= 10 ? 'max-rank' : ''}`;
+                let starsHtml = '';
+                for (let i = 0; i < 10; i++) starsHtml += `<div class="confidant-star ${i < conf.rank ? 'filled' : ''}"></div>`;
+                card.innerHTML = `
+                    <div class="confidant-arcana">${conf.arcana}</div>
+                    <div class="confidant-name">${conf.name}</div>
+                    <div class="confidant-description">${conf.description || 'No description'}</div>
+                    <div class="confidant-stars">${starsHtml}</div>`;
+                card.addEventListener('click', () => openEditConfidantModal(index));
+                grid.appendChild(card);
+            });
+            const addCard = document.createElement('div');
+            addCard.className = 'confidant-card add-confidant-card';
+            addCard.innerHTML = '<div class="add-icon">+</div><div>Add</div>';
+            addCard.addEventListener('click', openConfidantModal);
+            grid.appendChild(addCard);
+        }
+
+        function openConfidantModal() {
+            document.getElementById('confidantName').value = '';
+            document.getElementById('confidantDesc').value = '';
+            document.getElementById('confidantArcana').selectedIndex = 0;
+            document.getElementById('confidantModal').classList.add('active');
+        }
+
+        document.getElementById('closeConfidantModal').addEventListener('click', () => document.getElementById('confidantModal').classList.remove('active'));
+
+        document.getElementById('addConfidantBtn').addEventListener('click', () => {
+            const name = document.getElementById('confidantName').value.trim();
+            if (name) {
+                state.confidants.push({
+                    name,
+                    arcana: document.getElementById('confidantArcana').value,
+                    description: document.getElementById('confidantDesc').value.trim(),
+                    rank: 0
+                });
+                saveState();
+                renderConfidants();
+                document.getElementById('confidantModal').classList.remove('active');
+                showToast(`${name} added!`);
+            }
+        });
+
+        let editingConfidantIndex = null;
+
+        function openEditConfidantModal(index) {
+            editingConfidantIndex = index;
+            const conf = state.confidants[index];
+            document.getElementById('editConfidantTitle').textContent = conf.name;
+            document.getElementById('editConfidantDesc').value = conf.description || '';
+            document.getElementById('rankAmount').textContent = conf.rank;
+            const starsContainer = document.getElementById('editConfidantStars');
+            starsContainer.innerHTML = '';
+            for (let i = 0; i < 10; i++) {
+                const star = document.createElement('div');
+                star.className = `confidant-star ${i < conf.rank ? 'filled' : ''}`;
+                starsContainer.appendChild(star);
+            }
+            document.getElementById('editConfidantModal').classList.add('active');
+        }
+
+        document.getElementById('closeEditConfidantModal').addEventListener('click', () => document.getElementById('editConfidantModal').classList.remove('active'));
+
+        document.getElementById('decreaseRank').addEventListener('click', () => {
+            const current = parseInt(document.getElementById('rankAmount').textContent);
+            if (current > 0) {
+                document.getElementById('rankAmount').textContent = current - 1;
+                updateEditStars(current - 1);
+            }
+        });
+
+        document.getElementById('increaseRank').addEventListener('click', () => {
+            const current = parseInt(document.getElementById('rankAmount').textContent);
+            if (current < 10) {
+                document.getElementById('rankAmount').textContent = current + 1;
+                updateEditStars(current + 1);
+            }
+        });
+
+        function updateEditStars(rank) {
+            document.querySelectorAll('#editConfidantStars .confidant-star').forEach((star, i) => {
+                star.className = `confidant-star ${i < rank ? 'filled' : ''}`;
+            });
+        }
+
+        document.getElementById('updateRankBtn').addEventListener('click', () => {
+            const newRank = parseInt(document.getElementById('rankAmount').textContent);
+            const oldRank = state.confidants[editingConfidantIndex].rank;
+            state.confidants[editingConfidantIndex].rank = newRank;
+            state.confidants[editingConfidantIndex].description = document.getElementById('editConfidantDesc').value.trim();
+            saveState();
+            renderConfidants();
+            document.getElementById('editConfidantModal').classList.remove('active');
+            if (newRank > oldRank) showToast(`${state.confidants[editingConfidantIndex].name} → Rank ${newRank}!`);
+        });
+
+        document.getElementById('deleteConfidantBtn').addEventListener('click', () => {
+            if (confirm(`Remove ${state.confidants[editingConfidantIndex].name}?`)) {
+                state.confidants.splice(editingConfidantIndex, 1);
+                saveState();
+                renderConfidants();
+                document.getElementById('editConfidantModal').classList.remove('active');
+                showToast('Removed');
+            }
+        });
+
+        let currentCalendarDate = new Date();
+        let selectedJournalDate = null;
+
+        function renderCalendar() {
+            const year = currentCalendarDate.getFullYear();
+            const month = currentCalendarDate.getMonth();
+            document.getElementById('calendarMonth').textContent = new Date(year, month).toLocaleDateString('en-US', { month: 'long', year: 'numeric' });
+            
+            const grid = document.getElementById('calendarGrid');
+            grid.innerHTML = '<div class="calendar-day-header">S</div><div class="calendar-day-header">M</div><div class="calendar-day-header">T</div><div class="calendar-day-header">W</div><div class="calendar-day-header">T</div><div class="calendar-day-header">F</div><div class="calendar-day-header">S</div>';
+            
+            const firstDay = new Date(year, month, 1).getDay();
+            const daysInMonth = new Date(year, month + 1, 0).getDate();
+            const daysInPrevMonth = new Date(year, month, 0).getDate();
+            
+            for (let i = firstDay - 1; i >= 0; i--) {
+                const day = document.createElement('div');
+                day.className = 'calendar-day other-month';
+                day.textContent = daysInPrevMonth - i;
+                grid.appendChild(day);
+            }
+            
+            for (let i = 1; i <= daysInMonth; i++) {
+                const day = document.createElement('div');
+                const dateKey = `${year}-${String(month + 1).padStart(2, '0')}-${String(i).padStart(2, '0')}`;
+                day.className = 'calendar-day';
+                if (state.journal[dateKey]) day.classList.add('has-entry');
+                if (selectedJournalDate === dateKey) day.classList.add('selected');
+                day.textContent = i;
+                day.addEventListener('click', () => selectDate(dateKey));
+                grid.appendChild(day);
+            }
+            
+            const totalCells = firstDay + daysInMonth;
+            const remainingCells = totalCells % 7 === 0 ? 0 : 7 - (totalCells % 7);
+            for (let i = 1; i <= remainingCells; i++) {
+                const day = document.createElement('div');
+                day.className = 'calendar-day other-month';
+                day.textContent = i;
+                grid.appendChild(day);
+            }
+        }
+
+        function selectDate(dateKey) {
+            selectedJournalDate = dateKey;
+            renderCalendar();
+            renderJournalEntry(dateKey);
+        }
+
+        function renderJournalEntry(dateKey) {
+            const date = new Date(dateKey + 'T00:00:00');
+            const dayOfWeek = date.getDay();
+            const isSchoolDay = dayOfWeek >= 1 && dayOfWeek <= 5;
+            
+            document.getElementById('journalDateTitle').textContent = date.toLocaleDateString('en-US', { weekday: 'long', month: 'short', day: 'numeric' });
+            
+            const container = document.getElementById('timeSlotsContainer');
+            const slots = isSchoolDay ? TIME_SLOTS.schoolDay : TIME_SLOTS.freeDay;
+            const existingEntry = state.journal[dateKey] || { slots: {}, summary: '', rating: 0, ratingApplied: false };
+            
+            container.innerHTML = '';
+            slots.forEach((slot, slotIndex) => {
+                const slotDiv = document.createElement('div');
+                slotDiv.className = 'time-slot';
+                
+                let actionsHtml = '';
+                for (let actionNum = 0; actionNum < slot.actions; actionNum++) {
+                    const entryKey = `${slotIndex}-${actionNum}`;
+                    const entryData = existingEntry.slots[entryKey] || { text: '', stat: '', points: 0 };
+                    actionsHtml += `
+                        <div class="action-entry">
+                            ${slot.actions > 1 ? `<div class="action-label">Action ${actionNum + 1}</div>` : ''}
+                            <textarea class="time-slot-entry" data-slot="${slotIndex}" data-action="${actionNum}" placeholder="What did you do?">${entryData.text || ''}</textarea>
+                            <div class="stat-input-row">
+                                <select class="stat-mini-select" data-slot="${slotIndex}" data-action="${actionNum}">
+                                    <option value="">No stat</option>
+                                    <option value="knowledge" ${entryData.stat === 'knowledge' ? 'selected' : ''}>Knowledge</option>
+                                    <option value="guts" ${entryData.stat === 'guts' ? 'selected' : ''}>Guts</option>
+                                    <option value="proficiency" ${entryData.stat === 'proficiency' ? 'selected' : ''}>Proficiency</option>
+                                    <option value="kindness" ${entryData.stat === 'kindness' ? 'selected' : ''}>Kindness</option>
+                                    <option value="charm" ${entryData.stat === 'charm' ? 'selected' : ''}>Charm</option>
+                                </select>
+                                <input type="number" class="stat-mini-input" data-slot="${slotIndex}" data-action="${actionNum}" value="${entryData.points || 0}" min="-5" max="5">
+                                <button class="stat-mini-btn" data-slot="${slotIndex}" data-action="${actionNum}">+</button>
+                            </div>
+                        </div>`;
+                }
+                
+                slotDiv.innerHTML = `
+                    <div class="time-slot-header">${slot.name}${slot.actions > 1 ? `<span class="action-count-badge">${slot.actions} Actions</span>` : ''}</div>
+                    ${actionsHtml}`;
+                container.appendChild(slotDiv);
+            });
+            
+            container.querySelectorAll('.stat-mini-btn').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    const slotIndex = btn.dataset.slot;
+                    const actionNum = btn.dataset.action;
+                    const select = container.querySelector(`select[data-slot="${slotIndex}"][data-action="${actionNum}"]`);
+                    const input = container.querySelector(`input[data-slot="${slotIndex}"][data-action="${actionNum}"]`);
+                    const textarea = container.querySelector(`textarea[data-slot="${slotIndex}"][data-action="${actionNum}"]`);
+                    const stat = select.value;
+                    const points = parseInt(input.value) || 0;
+                    if (stat && points !== 0) {
+                        addStatPoints(stat, points, textarea.value.trim() || `Journal: ${slots[slotIndex].name}`);
+                        input.value = 0;
+                    } else if (!stat) {
+                        showToast('Select a stat');
+                    }
+                });
+            });
+            
+            document.getElementById('daySummary').value = existingEntry.summary || '';
+            renderRatingButtons(existingEntry.rating || 0, existingEntry.ratingApplied || false);
+        }
+
+        function renderRatingButtons(currentRating, ratingApplied) {
+            const container = document.getElementById('ratingButtons');
+            container.innerHTML = '';
+            for (let i = 1; i <= 10; i++) {
+                const btn = document.createElement('button');
+                btn.className = `rating-btn ${i === currentRating ? 'selected' : ''} ${i >= 8 ? 'bonus' : ''}`;
+                btn.textContent = i;
+                btn.addEventListener('click', () => {
+                    container.querySelectorAll('.rating-btn').forEach(b => b.classList.remove('selected'));
+                    btn.classList.add('selected');
+                    updateRatingInfo(i, ratingApplied);
+                });
+                container.appendChild(btn);
+            }
+            updateRatingInfo(currentRating, ratingApplied);
+        }
+
+        function updateRatingInfo(rating, alreadyApplied) {
+            const info = document.getElementById('ratingBonusInfo');
+            if (alreadyApplied) info.textContent = '✓ Bonus applied';
+            else if (rating >= 10) info.textContent = '★ Perfect! +2 random stat!';
+            else if (rating >= 8) info.textContent = '★ Great! +1 random stat!';
+            else info.textContent = '';
+        }
+
+        document.getElementById('prevMonth').addEventListener('click', () => { currentCalendarDate.setMonth(currentCalendarDate.getMonth() - 1); renderCalendar(); });
+        document.getElementById('nextMonth').addEventListener('click', () => { currentCalendarDate.setMonth(currentCalendarDate.getMonth() + 1); renderCalendar(); });
+
+        document.getElementById('saveJournalBtn').addEventListener('click', () => {
+            if (!selectedJournalDate) { showToast('Select a date'); return; }
+            
+            const existingEntry = state.journal[selectedJournalDate] || { slots: {}, summary: '', rating: 0, ratingApplied: false };
+            const slots = {};
+            
+            document.querySelectorAll('.time-slot-entry').forEach(textarea => {
+                const slotIndex = textarea.dataset.slot;
+                const actionNum = textarea.dataset.action;
+                const select = document.querySelector(`select[data-slot="${slotIndex}"][data-action="${actionNum}"]`);
+                const input = document.querySelector(`input[data-slot="${slotIndex}"][data-action="${actionNum}"]`);
+                slots[`${slotIndex}-${actionNum}`] = {
+                    text: textarea.value.trim(),
+                    stat: select ? select.value : '',
+                    points: input ? parseInt(input.value) || 0 : 0
+                };
+            });
+            
+            const summary = document.getElementById('daySummary').value.trim();
+            const selectedRatingBtn = document.querySelector('.rating-btn.selected');
+            const rating = selectedRatingBtn ? parseInt(selectedRatingBtn.textContent) : 0;
+            
+            let ratingApplied = existingEntry.ratingApplied;
+            if (!ratingApplied && rating >= 8) {
+                const stats = ['knowledge', 'guts', 'proficiency', 'kindness', 'charm'];
+                const randomStat = stats[Math.floor(Math.random() * stats.length)];
+                const bonusPoints = rating >= 10 ? 2 : 1;
+                addStatPoints(randomStat, bonusPoints, `${rating}/10 day bonus!`);
+                ratingApplied = true;
+            }
+            
+            state.journal[selectedJournalDate] = { slots, summary, rating, ratingApplied };
+            saveState();
+            renderCalendar();
+            showToast('Saved!');
+        });
+
+        document.querySelectorAll('.nav-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+                document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+                btn.classList.add('active');
+                document.getElementById(`${btn.dataset.panel}-panel`).classList.add('active');
+            });
+        });
+
+        document.getElementById('exportBtn').addEventListener('click', () => {
+            const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+            const a = document.createElement('a');
+            a.href = URL.createObjectURL(blob);
+            a.download = `p5-tracker-${new Date().toISOString().split('T')[0]}.json`;
+            a.click();
+            showToast('Exported!');
+        });
+
+        document.getElementById('importBtn').addEventListener('click', () => document.getElementById('importFile').click());
+
+        document.getElementById('importFile').addEventListener('change', (e) => {
+            const file = e.target.files[0];
+            if (file) {
+                const reader = new FileReader();
+                reader.onload = (event) => {
+                    try {
+                        state = JSON.parse(event.target.result);
+                        if (!state.activityLog) state.activityLog = [];
+                        saveState();
+                        updateStatsDisplay();
+                        renderConfidants();
+                        renderCalendar();
+                        renderActivityLog();
+                        updateHeader();
+                        showToast('Imported!');
+                    } catch (err) { showToast('Error!'); }
+                };
+                reader.readAsText(file);
+            }
+        });
+
+        document.getElementById('resetBtn').addEventListener('click', () => {
+            if (confirm('Reset ALL data?')) {
+                state = JSON.parse(JSON.stringify(DEFAULT_STATE));
+                saveState();
+                updateStatsDisplay();
+                renderConfidants();
+                renderCalendar();
+                renderActivityLog();
+                updateHeader();
+                showToast('Reset!');
+            }
+        });
+
+        document.getElementById('updateActionsBtn').addEventListener('click', () => {
+            state.actionsRemaining = parseInt(document.getElementById('totalActions').value) || 1766;
+            state.startDate = document.getElementById('startDate').value;
+            saveState();
+            updateHeader();
+            showToast('Updated!');
+        });
+
+        function showToast(message) {
+            const toast = document.getElementById('toast');
+            toast.textContent = message;
+            toast.classList.add('show');
+            setTimeout(() => toast.classList.remove('show'), 2500);
+        }
+
+        function updateHeader() {
+            document.getElementById('currentDate').textContent = new Date().toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' });
+            document.getElementById('actionsCount').textContent = state.actionsRemaining;
+            document.getElementById('totalActions').value = state.actionsRemaining;
+            document.getElementById('startDate').value = state.startDate;
+        }
+
+        function checkiOS() {
+            const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent);
+            const isStandalone = window.navigator.standalone;
+            if (isIOS && !isStandalone && !localStorage.getItem('iosPromptDismissed')) {
+                setTimeout(() => document.getElementById('iosPrompt').classList.add('show'), 2000);
+            }
+        }
+
+        document.getElementById('closeIosPrompt').addEventListener('click', () => {
+            document.getElementById('iosPrompt').classList.remove('show');
+            localStorage.setItem('iosPromptDismissed', 'true');
+        });
+
+        function init() {
+            updateHeader();
+            updateStatsDisplay();
+            renderConfidants();
+            renderCalendar();
+            renderActivityLog();
+            const today = new Date();
+            selectDate(`${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, '0')}-${String(today.getDate()).padStart(2, '0')}`);
+            checkiOS();
+        }
+
+        document.querySelectorAll('.modal-overlay').forEach(overlay => {
+            overlay.addEventListener('click', (e) => { if (e.target === overlay) overlay.classList.remove('active'); });
+        });
+
+        document.getElementById('levelUpOverlay').addEventListener('click', () => document.getElementById('levelUpOverlay').classList.remove('active'));
+        document.getElementById('rankDownOverlay').addEventListener('click', () => document.getElementById('rankDownOverlay').classList.remove('active'));
+
+        init();
+    </script>
+</body>
+</html>
